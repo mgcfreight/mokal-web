@@ -39,7 +39,15 @@ export default function NavbarBottomHeader({ logo }: { logo: string }) {
             <Link href={"/"}>
               <Image src={logo} alt="logo" width={150} height={200} />
             </Link>
-            <HiMenu className="sm:hidden" onClick={() => onOpen()} size={30} />
+            <div className="flex sm:hidden shrink-0 items-center gap-3">
+              <Link
+                href={mokalLink}
+                className="border-2 border-base-purple text-base-purple px-2 py-1 rounded-xl font-semibold"
+              >
+                Login
+              </Link>
+              <HiMenu onClick={() => onOpen()} size={30} />
+            </div>
           </div>
           <div className="flex gap-4">
             <Link
