@@ -9,31 +9,22 @@ import { MdKeyboardDoubleArrowRight } from "react-icons/md";
 import { isValidPhoneNumber } from "libphonenumber-js";
 import { useMutation } from "@tanstack/react-query";
 import axiosInstance from "@/utils/axiosInstance";
+import { toastSubmitError } from "@/utils/submit-error";
+import BaseCaptcha, { useCaptcha } from "@/components/common/forms/base-captcha";
 import { toast } from "react-toastify";
 
 export default function BrokerPartnerForm() {
   const { control, handleSubmit, reset } = useForm();
 
-  function onError(e: any) {
-    const {
-      response: {
-        data: { message },
-      },
-    } = e;
-    if (typeof message == "object") {
-      toast.error(message[0]);
-      return;
-    }
-    toast.error(message);
-  }
-
   function onSuccess() {
     toast.success("Submitted Successfully");
     reset();
   }
+  const captcha = useCaptcha();
   const { mutate, isLoading } = useMutation(
-    (data: any) => axiosInstance.post("/platform/broker-partner", data),
-    { onError, onSuccess }
+    (data: any) =>
+      axiosInstance.post("/platform/broker-partner", data, { headers: captcha.headers() }),
+    { onError: toastSubmitError, onSuccess, onSettled: captcha.reset }
   );
 
   function brokerPartner(values: FieldValues) {
@@ -129,10 +120,11 @@ export default function BrokerPartnerForm() {
           label="Phone Number *"
           labelPlacement="outside"
         />
+        <BaseCaptcha {...captcha.widgetProps} />
         <BaseButton
           type="submit"
           isLoading={isLoading}
-          isDisabled={isLoading}
+          isDisabled={isLoading || !captcha.isReady}
           extraClass="!py-6"
         >
           Become a Broker Partner <MdKeyboardDoubleArrowRight />

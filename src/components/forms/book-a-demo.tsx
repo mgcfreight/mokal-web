@@ -9,6 +9,8 @@ import { FieldValues, useForm } from "react-hook-form";
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "react-toastify";
 import axiosInstance from "@/utils/axiosInstance";
+import { toastSubmitError } from "@/utils/submit-error";
+import BaseCaptcha, { useCaptcha } from "@/components/common/forms/base-captcha";
 
 const regionItems = [
   { name: "US", value: "US" },
@@ -29,26 +31,15 @@ const shipmentRatioItems = [
 export default function BookADemoForm() {
   const { control, handleSubmit, reset } = useForm();
 
-  function onError(e: any) {
-    const {
-      response: {
-        data: { message },
-      },
-    } = e;
-    if (typeof message == "object") {
-      toast.error(message[0]);
-      return;
-    }
-    toast.error(message);
-  }
-
   function onSuccess() {
     toast.success("Submitted Successfully");
     reset();
   }
+  const captcha = useCaptcha();
   const { mutate, isLoading } = useMutation(
-    (data: any) => axiosInstance.post("/platform/book-a-demo", data),
-    { onError, onSuccess }
+    (data: any) =>
+      axiosInstance.post("/platform/book-a-demo", data, { headers: captcha.headers() }),
+    { onError: toastSubmitError, onSuccess, onSettled: captcha.reset }
   );
 
   function bookDemo(values: FieldValues) {
@@ -125,9 +116,10 @@ export default function BookADemoForm() {
           label="Email *"
           labelPlacement="outside"
         />
+        <BaseCaptcha {...captcha.widgetProps} />
         <BaseButton
           isLoading={isLoading}
-          isDisabled={isLoading}
+          isDisabled={isLoading || !captcha.isReady}
           type="submit"
           extraClass="!py-6"
         >

@@ -8,32 +8,22 @@ import BaseButton from "@/components/common/base-button";
 import { FtlFormContext } from "../ftl-form";
 import { useMutation } from "@tanstack/react-query";
 import axiosInstance from "@/utils/axiosInstance";
-import { toast } from "react-toastify";
+import { toastSubmitError } from "@/utils/submit-error";
+import BaseCaptcha, { useCaptcha } from "@/components/common/forms/base-captcha";
 import { Country, FTLPackageType } from "@/utils/types";
 
 export default function Details() {
   const { setActiveState } = useContext(FtlFormContext);
   const { control, handleSubmit, getValues, setValue } = useFormContext();
 
-  function onError(e: any) {
-    const {
-      response: {
-        data: { message },
-      },
-    } = e;
-    if (typeof message == "object") {
-      toast.error(message[0]);
-      return;
-    }
-    toast.error(message);
-  }
-
   function onSuccess() {
     setActiveState((prev) => prev + 1);
   }
+  const captcha = useCaptcha();
   const { mutate, isLoading } = useMutation(
-    (data: any) => axiosInstance.post("/platform/quote-request/ftl", data),
-    { onError, onSuccess }
+    (data: any) =>
+      axiosInstance.post("/platform/quote-request/ftl", data, { headers: captcha.headers() }),
+    { onError: toastSubmitError, onSuccess, onSettled: captcha.reset }
   );
   function submit(values: FieldValues) {
     const { reefer, flatbed, container } = values;
@@ -173,6 +163,7 @@ export default function Details() {
           placeholder="Select"
         />
       </div>
+      <BaseCaptcha {...captcha.widgetProps} />
       <div className="flex justify-between">
         <BaseButton
           onClick={() => setActiveState((prev) => prev - 1)}
@@ -182,7 +173,7 @@ export default function Details() {
         </BaseButton>
         <BaseButton
           isLoading={isLoading}
-          isDisabled={isLoading}
+          isDisabled={isLoading || !captcha.isReady}
           type="submit"
           extraClass="!p-6"
         >

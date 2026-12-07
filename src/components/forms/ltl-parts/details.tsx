@@ -8,30 +8,21 @@ import BaseButton from "@/components/common/base-button";
 import { Country, PackageType } from "@/utils/types";
 import { useMutation } from "@tanstack/react-query";
 import axiosInstance from "@/utils/axiosInstance";
-import { toast } from "react-toastify";
+import { toastSubmitError } from "@/utils/submit-error";
+import BaseCaptcha, { useCaptcha } from "@/components/common/forms/base-captcha";
 
 export default function Details() {
   const { setActiveState } = useContext(LtlFormContext);
   const { control, handleSubmit, setValue, getValues } = useFormContext();
-  function onError(e: any) {
-    const {
-      response: {
-        data: { message },
-      },
-    } = e;
-    if (typeof message == "object") {
-      toast.error(message[0]);
-      return;
-    }
-    toast.error(message);
-  }
 
   function onSuccess() {
     setActiveState((prev) => prev + 1);
   }
+  const captcha = useCaptcha();
   const { mutate, isLoading } = useMutation(
-    (data: any) => axiosInstance.post("/platform/quote-request/ltl", data),
-    { onError, onSuccess }
+    (data: any) =>
+      axiosInstance.post("/platform/quote-request/ltl", data, { headers: captcha.headers() }),
+    { onError: toastSubmitError, onSuccess, onSettled: captcha.reset }
   );
   function submit(values: FieldValues) {
     // console.log("neww", values);
@@ -170,6 +161,7 @@ export default function Details() {
           placeholder="Select"
         />
       </div>
+      <BaseCaptcha {...captcha.widgetProps} />
       <div className="flex justify-between">
         <BaseButton
           onClick={() => setActiveState((prev) => prev - 1)}
@@ -178,7 +170,7 @@ export default function Details() {
           Previous
         </BaseButton>
         <BaseButton
-          isDisabled={isLoading}
+          isDisabled={isLoading || !captcha.isReady}
           isLoading={isLoading}
           type="submit"
           extraClass="!p-6"
