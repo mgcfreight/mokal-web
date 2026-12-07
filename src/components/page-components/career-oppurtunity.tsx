@@ -7,6 +7,8 @@ import { PortableText } from "@portabletext/react";
 import { FieldValues, useForm } from "react-hook-form";
 import { useMutation } from "@tanstack/react-query";
 import axiosInstance from "@/utils/axiosInstance";
+import { toastSubmitError } from "@/utils/submit-error";
+import BaseCaptcha, { useCaptcha } from "@/components/common/forms/base-captcha";
 import { toast } from "react-toastify";
 
 const components = {
@@ -80,26 +82,16 @@ export default function CareerOppurtunity({
   position: any;
 }) {
   const { control, handleSubmit, reset } = useForm();
-  function onError(e: any) {
-    const {
-      response: {
-        data: { message },
-      },
-    } = e;
-    if (typeof message == "object") {
-      toast.error(message[0]);
-      return;
-    }
-    toast.error(message);
-  }
 
   function onSuccess() {
     toast.success("Submitted Successfully");
     reset();
   }
+  const captcha = useCaptcha();
   const { mutate, isLoading } = useMutation(
-    (data: any) => axiosInstance.postForm("/platform/jobApply", data),
-    { onError, onSuccess }
+    (data: any) =>
+      axiosInstance.postForm("/platform/jobApply", data, { headers: captcha.headers() }),
+    { onError: toastSubmitError, onSuccess, onSettled: captcha.reset }
   );
   function submit(e: FieldValues) {
     const { email, firstName, lastName, resume, coverLetter, message } = e;
@@ -182,10 +174,11 @@ export default function CareerOppurtunity({
           minRows={7}
         />
       </div>
+      <BaseCaptcha {...captcha.widgetProps} />
       <BaseButton
         className="self-start !bg-base-purple !text-white mt-4"
         isLoading={isLoading}
-        isDisabled={isLoading}
+        isDisabled={isLoading || !captcha.isReady}
         type="submit"
         extraClass="!py-6"
       >

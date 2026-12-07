@@ -6,32 +6,23 @@ import BaseButton from "../common/base-button";
 import { MdKeyboardDoubleArrowRight } from "react-icons/md";
 import { isValidPhoneNumber } from "libphonenumber-js";
 import axiosInstance from "@/utils/axiosInstance";
+import { toastSubmitError } from "@/utils/submit-error";
+import BaseCaptcha, { useCaptcha } from "@/components/common/forms/base-captcha";
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "react-toastify";
 
 export default function GrowBusinessForm() {
   const { control, reset, handleSubmit } = useForm();
 
-  function onError(e: any) {
-    const {
-      response: {
-        data: { message },
-      },
-    } = e;
-    if (typeof message == "object") {
-      toast.error(message[0]);
-      return;
-    }
-    toast.error(message);
-  }
-
   function onSuccess() {
     toast.success("Submitted Successfully");
     reset();
   }
+  const captcha = useCaptcha();
   const { mutate, isLoading } = useMutation(
-    (data: any) => axiosInstance.post("/platform/grow-business", data),
-    { onError, onSuccess }
+    (data: any) =>
+      axiosInstance.post("/platform/grow-business", data, { headers: captcha.headers() }),
+    { onError: toastSubmitError, onSuccess, onSettled: captcha.reset }
   );
 
   function growBusiness(values: FieldValues) {
@@ -101,10 +92,11 @@ export default function GrowBusinessForm() {
           placeholder="Work Email"
         />
       </div>
+      <BaseCaptcha {...captcha.widgetProps} />
       <BaseButton
         type="submit"
         isLoading={isLoading}
-        isDisabled={isLoading}
+        isDisabled={isLoading || !captcha.isReady}
         extraClass="w-max !min-w-[10rem] !flex !justify-between items-center"
       >
         Help me Grow My Business{" "}

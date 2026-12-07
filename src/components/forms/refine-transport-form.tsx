@@ -8,32 +8,23 @@ import BaseButton from "../common/base-button";
 import { MdKeyboardDoubleArrowRight } from "react-icons/md";
 import { useMutation } from "@tanstack/react-query";
 import axiosInstance from "@/utils/axiosInstance";
+import { toastSubmitError } from "@/utils/submit-error";
+import BaseCaptcha, { useCaptcha } from "@/components/common/forms/base-captcha";
 import { toast } from "react-toastify";
 import { isValidPhoneNumber } from "libphonenumber-js";
 
 export default function RefineTransportForm() {
   const { control, handleSubmit, reset } = useForm();
 
-  function onError(e: any) {
-    const {
-      response: {
-        data: { message },
-      },
-    } = e;
-    if (typeof message == "object") {
-      toast.error(message[0]);
-      return;
-    }
-    toast.error(message);
-  }
-
   function onSuccess() {
     toast.success("Submitted Successfully");
     reset();
   }
+  const captcha = useCaptcha();
   const { mutate, isLoading } = useMutation(
-    (data: any) => axiosInstance.postForm("/platform/refine-transport", data),
-    { onError, onSuccess }
+    (data: any) =>
+      axiosInstance.postForm("/platform/refine-transport", data, { headers: captcha.headers() }),
+    { onError: toastSubmitError, onSuccess, onSettled: captcha.reset }
   );
 
   function refineSubmit(values: FieldValues) {
@@ -154,10 +145,11 @@ export default function RefineTransportForm() {
           Carriers
         </BaseCheckBox>
       </div>
+      <BaseCaptcha {...captcha.widgetProps} />
       <BaseButton
         type="submit"
         isLoading={isLoading}
-        isDisabled={isLoading}
+        isDisabled={isLoading || !captcha.isReady}
         extraClass="w-max !min-w-[10rem] !flex !justify-between items-center"
       >
         Contact Us <MdKeyboardDoubleArrowRight className="text-lg" />

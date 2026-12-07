@@ -282,8 +282,11 @@ The following environment variables must be set in the deployment environment:
 | `NEXT_PUBLIC_BACKEND_API_URL` | Base URL of the Mokal Backend that receives form submissions |
 | `GOOGLE_APIKEY` | Google Maps key for the office-location component |
 | `NEXT_PUBLIC_BASE_URL` | The website's own public URL (used for assets and absolute links) |
+| `NEXT_PUBLIC_CAPTCHA_SITE_KEY` | Cloudflare Turnstile **site** key for the CAPTCHA on public forms. Public by design. The matching **secret** key is configured only in mokal-backend. |
 
 When `SANITY_STUDIO_DATASET` is set to `staging`, the site uses Sanity's CDN; otherwise it goes direct for fresh content.
+
+Every public form sends a Turnstile token in the `X-Captcha-Token` header, and mokal-backend rejects submissions without a valid token (403). Set `NEXT_PUBLIC_CAPTCHA_SITE_KEY` in every deployed environment, and release CAPTCHA changes together with the backend. If the key is left empty (for local development), the widget is not shown and no token is sent, so the backend must have verification turned off.
 
 ---
 

@@ -9,31 +9,22 @@ import { FieldValues, useForm } from "react-hook-form";
 import { isValidPhoneNumber } from "libphonenumber-js";
 import { useMutation } from "@tanstack/react-query";
 import axiosInstance from "@/utils/axiosInstance";
+import { toastSubmitError } from "@/utils/submit-error";
+import BaseCaptcha, { useCaptcha } from "@/components/common/forms/base-captcha";
 import { toast } from "react-toastify";
 
 export default function CorporatePartnerForm() {
   const { control, handleSubmit, reset } = useForm();
 
-  function onError(e: any) {
-    const {
-      response: {
-        data: { message },
-      },
-    } = e;
-    if (typeof message == "object") {
-      toast.error(message[0]);
-      return;
-    }
-    toast.error(message);
-  }
-
   function onSuccess() {
     toast.success("Submitted Successfully");
     reset();
   }
+  const captcha = useCaptcha();
   const { mutate, isLoading } = useMutation(
-    (data: any) => axiosInstance.post("/platform/corporate-partner", data),
-    { onError, onSuccess }
+    (data: any) =>
+      axiosInstance.post("/platform/corporate-partner", data, { headers: captcha.headers() }),
+    { onError: toastSubmitError, onSuccess, onSettled: captcha.reset }
   );
 
   function corporatePartner(values: FieldValues) {
@@ -150,10 +141,11 @@ export default function CorporatePartnerForm() {
             labelPlacement="outside"
           />
 
+          <BaseCaptcha {...captcha.widgetProps} />
           <BaseButton
             type="submit"
             isLoading={isLoading}
-            isDisabled={isLoading}
+            isDisabled={isLoading || !captcha.isReady}
             extraClass="!py-6"
           >
             Become a Corporate Partner <MdKeyboardDoubleArrowRight />

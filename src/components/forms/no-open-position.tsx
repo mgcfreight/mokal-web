@@ -6,6 +6,8 @@ import BaseButton from "../common/base-button";
 import { MdKeyboardDoubleArrowRight } from "react-icons/md";
 import BaseFile from "../common/forms/base-file";
 import axiosInstance from "@/utils/axiosInstance";
+import { toastSubmitError } from "@/utils/submit-error";
+import BaseCaptcha, { useCaptcha } from "@/components/common/forms/base-captcha";
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "react-toastify";
 import BaseTextArea from "../common/forms/base-textarea";
@@ -13,26 +15,15 @@ import BaseTextArea from "../common/forms/base-textarea";
 export default function NoOpenPositionForm() {
   const { control, handleSubmit, reset } = useForm();
 
-  function onError(e: any) {
-    const {
-      response: {
-        data: { message },
-      },
-    } = e;
-    if (typeof message == "object") {
-      toast.error(message[0]);
-      return;
-    }
-    toast.error(message);
-  }
-
   function onSuccess() {
     toast.success("Submitted Successfully");
     reset();
   }
+  const captcha = useCaptcha();
   const { mutate, isLoading } = useMutation(
-    (data: any) => axiosInstance.postForm("/platform/job-position", data),
-    { onError, onSuccess }
+    (data: any) =>
+      axiosInstance.postForm("/platform/job-position", data, { headers: captcha.headers() }),
+    { onError: toastSubmitError, onSuccess, onSettled: captcha.reset }
   );
 
   function positionSubmit(values: FieldValues) {
@@ -131,10 +122,11 @@ export default function NoOpenPositionForm() {
           minRows={7}
         />
       </div>
+      <BaseCaptcha {...captcha.widgetProps} />
       <BaseButton
         type="submit"
         isLoading={isLoading}
-        isDisabled={isLoading}
+        isDisabled={isLoading || !captcha.isReady}
         extraClass="w-max !min-w-[10rem] !flex !justify-between items-center"
       >
         Help me Grow My Business{" "}
