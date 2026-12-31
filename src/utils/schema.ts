@@ -1,10 +1,7 @@
+import { socialLinks } from "./constants";
 import { translate } from "./locale";
 
 export function getOrganizationSchema(config: any) {
-  const socialLinks = config?.socialLinks
-    ? Object.values(config.socialLinks).filter((link) => typeof link === "string" && link.length > 0)
-    : [];
-
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
@@ -19,7 +16,7 @@ export function getOrganizationSchema(config: any) {
       "areaServed": ["CA", "US"],
       "availableLanguage": ["en", "fr"]
     },
-    "sameAs": socialLinks
+    "sameAs": Object.values(socialLinks)
   };
 }
 

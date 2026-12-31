@@ -7,7 +7,6 @@ import {
   FaInstagram,
   FaLinkedinIn,
   FaTwitter,
-  FaYoutube,
 } from "react-icons/fa";
 import SanityClient from "next-sanity-client";
 
@@ -793,8 +792,15 @@ export const links = {
   facebook: <FaFacebookF />,
   instagram: <FaInstagram />,
   linkedIn: <FaLinkedinIn />,
-  youtube: <FaYoutube />,
   twitter: <FaTwitter />,
+};
+
+// Used instead of `socialLinks` from the Sanity config document.
+export const socialLinks: Record<keyof typeof links, string> = {
+  facebook: "https://www.facebook.com/people/MGC-Freight/61596806265694/",
+  instagram: "https://www.instagram.com/mgcfreight/",
+  linkedIn: "https://ca.linkedin.com/company/mgc-freight",
+  twitter: "https://x.com/MGCfreight",
 };
 
 export const client = new SanityClient({

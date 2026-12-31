@@ -11,6 +11,7 @@ import {
   quickLinksLinks,
   resourcesLinks,
   servicesLinks,
+  socialLinks,
 } from "@/utils/constants";
 import Link from "next/link";
 import axios from "axios";
@@ -72,12 +73,11 @@ export default async function Footer() {
             <div className="flex flex-col gap-4">
               <p className="text-text-gray">Stay Connected With Us</p>
               <div className="flex gap-2 text-icon">
-                {configData.socialLinks &&
-                  Object.entries(configData.socialLinks).map((e) => (
-                    <Link key={e[0]} target="_blank" href={e[1] as string}>
-                      {links[e[0] as keyof typeof links]}
-                    </Link>
-                  ))}
+                {Object.entries(socialLinks).map((e) => (
+                  <Link key={e[0]} target="_blank" href={e[1]}>
+                    {links[e[0] as keyof typeof links]}
+                  </Link>
+                ))}
               </div>
               <Link
                 href={"/get-a-quote"}
