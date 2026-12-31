@@ -147,7 +147,6 @@ export type countriesType = {
 }[];
 
 export interface configData {
-  socialLinks: { [x: string]: string };
   phoneNumber: string;
   countries?: countriesType;
   imageUrl: string;

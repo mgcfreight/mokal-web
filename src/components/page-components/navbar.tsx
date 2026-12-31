@@ -1,4 +1,4 @@
-import { client, links } from "@/utils/constants";
+import { client, links, socialLinks } from "@/utils/constants";
 import { Navbar, NavbarContent } from "@heroui/navbar";
 import { IoIosCall } from "react-icons/io";
 import CheckStatusForm from "../forms/check-status";
@@ -72,12 +72,11 @@ export default async function MainNavbar() {
             <NavbarContent className="sm:justify-end">
               <div className="flex  gap-4 w-full sm:justify-end items-center">
                 <div className="flex gap-2 text-base-blue">
-                  {configData.socialLinks &&
-                    Object.entries(configData.socialLinks).map((e) => (
-                      <Link key={e[1]} target="_blank" href={e[1] as string}>
-                        {links[e[0] as keyof typeof links]}
-                      </Link>
-                    ))}
+                  {Object.entries(socialLinks).map((e) => (
+                    <Link key={e[0]} target="_blank" href={e[1]}>
+                      {links[e[0] as keyof typeof links]}
+                    </Link>
+                  ))}
                 </div>
                 <CheckStatusForm />
                 {/* <LanguageSelector /> */}

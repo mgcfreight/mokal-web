@@ -4,7 +4,7 @@ import CustomMap from "./custom-map";
 
 export default async function Map() {
 
-  const data: Omit<configData, 'email' | 'copyright' | 'imageUrl' | 'address' | 'phoneNumber' | 'socialLinks'> = await client.fetch({
+  const data: Omit<configData, 'email' | 'copyright' | 'imageUrl' | 'address' | 'phoneNumber'> = await client.fetch({
     query: `*[_type=='config'][0]{
   
   "countries":[...countries[]{
