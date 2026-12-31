@@ -139,7 +139,6 @@ export default async function Home() {
       query: `*[_type == 'config'][0]{
         email,
         phoneNumber,
-        socialLinks,
         "imageUrl": logo.asset->url
       }`,
       config: {
